@@ -1,0 +1,9 @@
+-- M2 / D01 基线。允许同科同名。
+CREATE TABLE IF NOT EXISTS doctor (
+    id INT NOT NULL AUTO_INCREMENT,
+    name VARCHAR(30) NOT NULL,
+    department VARCHAR(30) NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT chk_doctor_name CHECK (CHAR_LENGTH(TRIM(name)) BETWEEN 1 AND 30),
+    CONSTRAINT chk_doctor_department CHECK (CHAR_LENGTH(TRIM(department)) BETWEEN 1 AND 30)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

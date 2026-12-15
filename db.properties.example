@@ -1,0 +1,4 @@
+# M5 将此文件复制为工程根目录 db.properties，使用本机测试账号。
+db.url=jdbc:mysql://127.0.0.1:3306/hospital_registration_test
+db.username=
+db.password=
