@@ -27,6 +27,7 @@ public final class PatientA01 {
             } finally {
                 connection.rollback();
             }
+            check(new PatientService(connection).search(null).isEmpty(), "回滚后仍有患者数据");
             System.out.println("A01 通过，测试数据已回滚。");
         }
     }
@@ -57,6 +58,7 @@ public final class PatientA01 {
         Patient first = service.add("　林小禾 ", " 0 ");
         Patient second = service.add("林小禾", "150");
         check(first.id() != second.id() && first.id() > 0, "同名患者 ID 应不同");
+        System.out.printf("同名患者 ID：%d、%d%n", first.id(), second.id());
         check(first.name().equals("林小禾") && first.age() == 0 && second.age() == 150, "姓名或年龄");
         check(service.search(" 小禾 ").equals(List.of(first, second)), "按姓名查询或排序");
         check(service.search("%").isEmpty() && service.search("_").isEmpty(), "通配符应按字面匹配");
@@ -87,8 +89,38 @@ public final class PatientA01 {
         check(service.search(null).equals(List.of(second, boundary)), "非法输入不应改变数据库");
         System.out.println("通过  姓名 30 字符、空值与超长、年龄空值与非整数及越界、非法写入回查");
 
+        Patient special = service.add("欧'阳%_宁", "32");
+        for (String key : List.of("'", "%", "_", "阳%_")) {
+            check(service.search(key).equals(List.of(special)), "字面搜索失败：" + key);
+        }
+        for (int id : new int[]{0, -1}) {
+            expectInvalid(() -> service.findById(id));
+            expectInvalid(() -> service.update(id, "陈晓", "22"));
+            expectInvalid(() -> service.delete(id, true));
+        }
+        check(service.search("　 ").equals(List.of(second, boundary, special)), "空白查询或无效 ID 检查失败");
+        System.out.println("通过  单引号、百分号、下划线按字面搜索，非正 ID 被拒绝");
+
+        // 绕过 Service 确认 patient.sql 的两条 CHECK 在当前 MySQL 上实际生效。
+        checkConstraint(connection, "   ", 20, "chk_patient_name");
+        checkConstraint(connection, "陈晓", 151, "chk_patient_age");
+        System.out.println("通过  数据库拒绝纯空格姓名和越界年龄");
         checkHistory(connection, service, second, "ACTIVE");
         checkHistory(connection, service, boundary, "CANCELLED");
+    }
+
+    private static void checkConstraint(Connection connection, String name, int age,
+                                        String constraint) throws SQLException {
+        try (var ps = connection.prepareStatement("INSERT INTO patient (name, age) VALUES (?, ?)")) {
+            ps.setString(1, name);
+            ps.setInt(2, age);
+            ps.executeUpdate();
+            throw new AssertionError("数据库未执行约束 " + constraint);
+        } catch (SQLException ex) {
+            if (ex.getErrorCode() != 3819 || !ex.getMessage().contains(constraint)) {
+                throw ex;
+            }
+        }
     }
 
     private static void checkHistory(Connection connection, PatientService service,

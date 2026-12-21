@@ -39,4 +39,4 @@ init.sql 选择 hospital_registration_test，按 patient、doctor、registration
 | 六人联调 | hospital_registration_test | 使用三张完整表，M5 读取本地 db.properties |
 | 后续课程演示 | hospital_registration | 拟用名称，另选库后依次执行三份建表 SQL；init.sql 和 sample.sql 固定使用测试库 |
 
-复制 db.properties.example 为 db.properties，填写本地账号密码，禁止提交。M5 实现 Db.open() 前，此配置不会被读取。
+复制 db.properties.example 为 db.properties，填写本地账号密码，禁止提交。使用 M5 的 Db.open() 实现时，联调库和独立 A01 使用两套配置。非默认端口需分别修改 db.url 和 M1_DB_PORT。
