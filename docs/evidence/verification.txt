@@ -1,0 +1,64 @@
+2026-12-21　integration/m1-review f50e69e
+Windows 11 / JDK 17.0.21.1 / Maven 3.9.9 / MySQL 8.0.46
+运行命令 .\mvnw.cmd -o clean verify "-Pa01,team"
+控制台节选（从页面检查至构建结果）
+
+三个页面构建和切换检查通过。A06 业务联调待人工验收。
+[INFO]
+[INFO] --- exec:3.5.0:exec (check-team-mysql) @ hospital-registration ---
+全部，挂号 ID [3, 2, 1]
+空白状态，挂号 ID [3, 2, 1]
+仅日期 2026-12-22，挂号 ID [2, 1]
+仅有效，挂号 ID [3, 1]
+当日已取消，挂号 ID [2]
+次日，挂号 ID []
+A04 查询通过，已拒绝未知状态
+2026-12-22  有效 1  已取消 1  合计 2
+2026-12-23  有效 0  已取消 0  合计 0
+2026-12-24  有效 1  已取消 0  合计 1
+合计  有效 2  已取消 1  合计 3
+A07 日报统计通过，已检查单日、无记录、逆序和缺失日期
+同科同名新增与查询通过：Doctor[id=9, name=许一, department=A02B科]，Doctor[id=10, name=许一, department=A02B科]
+按 ID 修改、同值保存与科室查询通过：Doctor[id=9, name=许二, department=A02A科]，科室=[A02A科, A02B科, 内科, 外科]
+字面搜索、同科排序和 30 个 Unicode 字符回查通过
+16 组非法姓名或科室、无效 ID 和不存在的 ID 均被拒绝，回查无变化
+A02 通过，回滚后医生记录与初始 3 条一致
+A05 建表及样例检查通过（三张表各有3条样例）。
+业务写入成功：患者 ID=5，姓名=M5自测6985
+关闭并重连后回查成功：Patient[id=5, name=M5自测6985, age=20]
+测试记录已清理，ID=5
+错误配置检查通过，提示：数据库连接失败：Access denied for user 'hospital_a05_invalid_user'@'localhost' (using password: YES)
+A05 全部检查通过。
+A07 CSV 正常写入与失败检查通过
+同名患者按 ID 关联正确，完整挂号表在两种状态下均阻止删除，状态变动后统计为 0、2
+回滚后样例恢复，UTF-8 CSV 五行核对通过：target\team-a07.csv
+组长联调通过。挂号办理与取消 A03、界面 A06/A07 另行验收。
+[INFO]
+[INFO] --- exec:3.5.0:exec (check-patient-mysql) @ hospital-registration ---
+同名患者 ID：16、17
+通过  新增、同名查询、ID 区分、年龄边界 0 和 150
+通过  按 ID 修改、同值保存、取消与确认删除、拒绝操作已删除患者
+通过  姓名 30 字符、空值与超长、年龄空值与非整数及越界、非法写入回查
+通过  单引号、百分号、下划线按字面搜索，非正 ID 被拒绝
+通过  数据库拒绝纯空格姓名和越界年龄
+通过  ACTIVE 挂号历史阻止删除，档案仍在
+通过  CANCELLED 挂号历史阻止删除，档案仍在
+A01 通过，测试数据已回滚。
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+
+测试后独立 MySQL 客户端回查
+--------------
+SELECT (SELECT COUNT(*) FROM hospital_m1_a01.patient) AS a01_patient, (SELECT COUNT(*) FROM hospital_m1_a01.registration) AS a01_registration, (SELECT COUNT(*) FROM patient) AS patient, (SELECT COUNT(*) FROM doctor) AS doctor, (SELECT COUNT(*) FROM registration) AS registration
+--------------
+
+a01_patient	a01_registration	patient	doctor	registration
+0	0	3	3	3
+--------------
+SELECT r.id, p.name,r.visit_date,r.status FROM registration r JOIN patient p ON p.id = r.patient_id ORDER BY r.id
+--------------
+
+id	name	visit_date	status
+1	林小禾	2026-12-22	ACTIVE
+2	林小禾	2026-12-22	CANCELLED
+3	林小禾	2026-12-24	ACTIVE
