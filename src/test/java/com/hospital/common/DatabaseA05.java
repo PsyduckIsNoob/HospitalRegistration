@@ -14,8 +14,12 @@ import com.hospital.patient.PatientService;
 public final class DatabaseA05 {
     public static void main(String[] args) throws Exception {
         // 1. 验证连接和三张表样例数据
+        Properties badProps = new Properties();
         try (Connection connection = DemoDatabase.open()) {
             check(connection.isValid(3), "连接不可用");
+            // 复用已核验的测试实例，避免误连另一端口上的本机服务。
+            badProps.setProperty("db.url", connection.getMetaData().getURL());
+            badProps.setProperty("db.username", "hospital_a05_invalid_user");
             checkTableCount(connection, "patient", 3);
             checkTableCount(connection, "doctor", 3);
             checkTableCount(connection, "registration", 3);
@@ -29,7 +33,7 @@ public final class DatabaseA05 {
         try (Connection connection = DemoDatabase.open()) {
             PatientService patientService = new PatientService(connection);
             Patient created = patientService.add(testName, "20");
-            generatedId = created.id(); // 如果报错红字，改成 created.getId()
+            generatedId = created.id();
             check(generatedId > 0, "新增患者应生成有效 ID");
             System.out.println("业务写入成功：患者 ID=" + generatedId + "，姓名=" + testName);
         }
@@ -38,7 +42,7 @@ public final class DatabaseA05 {
             PatientService patientService = new PatientService(reopened);
             Patient found = patientService.findById(generatedId)
                     .orElseThrow(() -> new AssertionError("重连后按 ID 未查到测试患者"));
-            check(testName.equals(found.name()), "重连回查姓名不一致"); // 如果报错，改成 found.getName()
+            check(testName.equals(found.name()), "重连回查姓名不一致");
             System.out.println("关闭并重连后回查成功：" + found);
 
             boolean deleted = patientService.delete(generatedId, true);
@@ -48,9 +52,6 @@ public final class DatabaseA05 {
         }
 
         // 3. 错误配置连接：抛出明确异常，且不显示密码
-        Properties badProps = new Properties();
-        badProps.setProperty("db.url", "jdbc:mysql://127.0.0.1:3306/hospital_registration_test");
-        badProps.setProperty("db.username", "root");
         String fakePassword = "WrongPass_Secret_M5";
         badProps.setProperty("db.password", fakePassword);
 
