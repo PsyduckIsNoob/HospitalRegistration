@@ -10,6 +10,7 @@ import com.hospital.query.QueryA04;
 import com.hospital.query.RegistrationQueryService;
 import com.hospital.query.StatisticsA07;
 import com.hospital.registration.Registration;
+import com.hospital.registration.RegistrationA03;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -20,12 +21,13 @@ import java.util.List;
 
 import static com.hospital.common.DemoDatabase.check;
 
-/** M1 组长联调。使用刚导入 sample.sql 的测试库，不依赖 Swing 或挂号写入模块。 */
+/** M1 组长联调。使用刚导入 sample.sql 的测试库，无需启动 Swing 窗口。 */
 public final class TeamCheck {
     public static void main(String[] args) throws Exception {
         QueryA04.main(args);
         StatisticsA07.main(args);
         DoctorA02.main(args);
+        RegistrationA03.main(args);
         DatabaseA05.main(args);
         CsvA07.main(args);
         try (Connection connection = DemoDatabase.open()) {
@@ -38,7 +40,7 @@ public final class TeamCheck {
             }
             checkReport(connection, day);
         }
-        System.out.println("组长联调通过。挂号办理与取消 A03、界面 A06/A07 另行验收。");
+        System.out.println("组长联调通过。A06 和 A07 的界面操作需另行验收。");
     }
 
     private static void checkPatientHistory(Connection connection, LocalDate day) throws SQLException {
