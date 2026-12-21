@@ -1,6 +1,6 @@
 # 组内 Java 接口约定
 
-根包为 `com.hospital`。M1 的接口来自已完成代码，其余为供六人确认的初始约定。字段或方法变化先联系调用方，在同一合并请求中更新文档、自测和调用代码。
+根包为 `com.hospital`。字段或方法变化先联系调用方，在同一合并请求中更新文档、自测和调用代码。
 
 ## 公共规则
 
@@ -8,7 +8,6 @@
 - 下列四个 Service 的业务方法均声明 `throws SQLException`。参数、格式、过去日期或对象不存在用 IllegalArgumentException。重复操作、状态冲突和历史记录阻止删除用 IllegalStateException。界面显示业务异常消息，对 JDBC 和文件异常给出可操作提示并保留输入。
 - 列表无结果返回空 List。按 ID 操作，下拉框显示姓名及 ID。同名可并存。日期用 LocalDate，界面严格按 yyyy-MM-dd 解析，建议使用 DateTimeFormatter.ISO_LOCAL_DATE。
 - record 的字段直接用 `id()`、`name()` 等访问。示例方法仅列签名，返回类型和参数与源码一致。
-- 骨架中的 UnsupportedOperationException 用来标明未实现的方法。接入时替换对应 TODO，禁止捕获它并伪造成功结果。
 
 ## M1 · patient · P01
 
@@ -89,4 +88,4 @@ try (Connection connection = Db.open()) {
 }
 ```
 
-从 MainFrame 启动。PatientPanel、DoctorPanel、RegistrationPanel 当前只提供表单与预览事件。逐个替换 pending 调用并绑定 ActionListener，耗时读写可用 SwingWorker，表格及提示更新在 Swing 事件线程执行。
+从 MainFrame 启动。PatientPanel 修改患者后通知 RegistrationPanel 刷新患者选项。DoctorPanel 修改医生后通知 RegistrationPanel 刷新科室和医生选项。更多细节见[界面联调说明](M6.md)。

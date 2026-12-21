@@ -4,7 +4,7 @@ JDK 17 · Maven 3.9.9 · Swing · MySQL 8 · JDBC
 
 系统面向门诊窗口。患者页维护姓名和年龄，医生页维护姓名和科室，挂号页按患者、医生和就诊日期办理、取消和查询挂号，并按日统计和导出 CSV。系统使用 Swing 客户端直连 MySQL，所有演示数据均为虚构。
 
-**当前进度**　M1 患者业务和 A01 已通过。M2、M4、M5 的实现已在本地集成版通过联调，单独的 M1 分支仍沿用 main 的其他模块骨架。M3 挂号写入和 M6 界面接入待完成。三个页面可以预览，按钮暂不保存数据。
+六个模块已集成。查看运行截图可打开[患者档案](docs/screenshots/M6-patient.png)、[医生资料](docs/screenshots/M6-doctor.png)和[挂号管理](docs/screenshots/M6-registration.png)。
 
 [组长联调和交付清单](docs/INTEGRATION.md) · [小组答辩与演示](docs/DEFENSE.md) · [GitHub 操作手册](docs/GITHUB.md)
 
@@ -16,15 +16,22 @@ JDK 17 · Maven 3.9.9 · Swing · MySQL 8 · JDBC
 
 ## 第一次运行
 
-解压后进入有 pom.xml 的目录。安装 JDK 17，设置 JAVA_HOME，首次运行须联网下载 Maven 和依赖。Windows PowerShell 使用以下命令。
+进入有 pom.xml 的目录。安装 JDK 17，设置 JAVA_HOME，首次运行须联网下载 Maven 和依赖。在 Windows PowerShell 中检查环境并构建工程。此步只编译和检查页面结构，无需数据库。
 
 ```powershell
 .\mvnw.cmd -v
 .\mvnw.cmd clean verify
+```
+
+启动本机 MySQL 8.0.16 或更高版本。按[数据库初始化说明](docs/DATABASE.md)在 MySQL 客户端运行 `SOURCE sql/init.sql`，仅在新建的空联调库导入一次 `SOURCE sql/sample.sql`。首次配置时将 db.properties.example 复制为 db.properties，填写本机地址、用户名和密码。请勿提交 db.properties。
+
+需要复现自动化验收时，先运行下方的组长联调命令，再操作界面。下列命令打开 Swing 主窗口。
+
+```powershell
 .\mvnw.cmd compile exec:java
 ```
 
-第二条编译主代码、自测代码，并在无窗口环境创建和切换三个页面，无须 MySQL。第三条打开 Swing 主窗口。macOS 或 Linux 装好 unzip 后将 `.\mvnw.cmd` 换为 `sh ./mvnw`。已安装 Maven 的同学也可使用 mvn。
+macOS 或 Linux 装好 unzip 后将 `.\mvnw.cmd` 换为 `sh ./mvnw`。已安装 Maven 的同学也可使用 mvn。
 
 在 Eclipse 中选择 File → Import → Maven → Existing Maven Projects，选中工程根目录，使用 JDK 17 和 UTF-8。运行 `com.hospital.ui.MainFrame` 的 main。运行各成员自测时同样使用工程根目录作为工作目录。
 
@@ -32,7 +39,7 @@ JDK 17 · Maven 3.9.9 · Swing · MySQL 8 · JDBC
 
 先读 [接口约定](docs/API.md)、[数据库字段与脚本](docs/DATABASE.md) 和 [Git 协作教程](CONTRIBUTING.md)。在 src/main/java/com/hospital 中找自己的包，测试代码在 src/test/java/com/hospital 下的同名包。
 
-| 成员 | 目录与任务 | 自测入口 | 验收记录模板 |
+| 成员 | 目录与任务 | 自测入口 | 验收记录 |
 |---|---|---|---|
 | M1 | [patient](src/main/java/com/hospital/patient) 患者、工程集成 | PatientA01 | [A01](docs/acceptance/A01-M1.md) |
 | M2 | [doctor](src/main/java/com/hospital/doctor) 医生与科室 | DoctorA02 | [A02](docs/acceptance/A02-M2.md) |
@@ -41,7 +48,7 @@ JDK 17 · Maven 3.9.9 · Swing · MySQL 8 · JDBC
 | M5 | [common](src/main/java/com/hospital/common) 连接与 CSV | DatabaseA05、CsvA07 | [A05](docs/acceptance/A05-M5.md)、[A07 写入](docs/acceptance/A07-M5.md) |
 | M6 | [ui](src/main/java/com/hospital/ui) 三个页面与联调 | UiA06、MainFrame | [A06](docs/acceptance/A06-M6.md)、[A07 界面](docs/acceptance/A07-M6.md) |
 
-组内合并时先接入 M5 的连接实现，再接入业务模块和界面。请保留 A05 对实际测试库地址的修复。各成员在提交前填写验收记录，附上可复核的输出或截图。
+组长复测的命令、输出和数据库回查见[联调记录](docs/INTEGRATION.md)。
 
 ## 运行自测
 
@@ -66,6 +73,6 @@ try {
 .\mvnw.cmd test-compile exec:java "-Dexec.mainClass=com.hospital.doctor.DoctorA02"
 ```
 
-**组长联调**　在含 M2、M4、M5 实现和 A05 端口修复的集成版，使用未改动的联调样例运行 `.\mvnw.cmd clean verify -Pteam`。该命令检查 A02、A04、A05、A07 统计与文件，以及同名患者改名、完整外键和 CSV 内容。结果保存在 `target/team-a07.csv`。同时运行独立 A01 时设置上面的环境变量并使用 `"-Pa01,team"`。
+**组长联调**　使用未改动的联调样例运行 `.\mvnw.cmd clean verify -Pteam`。该命令检查 A02、A03、A04、A05、A07 统计与文件，以及同名患者改名、完整外键和 CSV 内容。结果保存在 `target/team-a07.csv`。同时运行独立 A01 时设置上面的环境变量并使用 `"-Pa01,team"`。
 
-默认 verify 只验证编译和页面结构。调用尚未实现的业务方法会抛出带 TODO 的 UnsupportedOperationException。A03、A06 和 A07 界面操作须在对应模块实现后单独验收。
+完整的界面交互需要单独验收。按 [A06](docs/acceptance/A06-M6.md) 和 [A07](docs/acceptance/A07-M6.md) 核对确认框、列表刷新、重启后数据和文件覆盖提示。

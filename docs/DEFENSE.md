@@ -8,7 +8,7 @@
 
 ## 现阶段可演示的内容
 
-展示 [A01](acceptance/A01-M1.md) 中的同名、非法输入、确认删除与历史保护。再打开[联调记录](evidence/verification.txt)和[统计样例](evidence/team-a07.csv)，解释两个相同姓名为何只更新一个、为什么 12 月 23 日要显示 0。完整界面操作需等 M3、M6 接入后实测。
+展示 [A01](acceptance/A01-M1.md) 中的同名、非法输入、确认删除与历史保护。再打开[联调记录](evidence/main-verification.txt)和[统计样例](evidence/team-a07.csv)，解释两个相同姓名为何只更新一个、为什么 12 月 23 日要显示 0。现场演示前对照 [A06](acceptance/A06-M6.md) 复核挂号、取消和恢复。
 
 ## 全组演示脚本
 
